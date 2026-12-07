@@ -168,3 +168,13 @@ export function sumBalances(ledger: Ledger): bigint {
   for (const v of ledger.balances.values()) s += v;
   return s;
 }
+
+/** True when sum of open balances equals circulating supply. */
+export function isBalanced(ledger: Ledger): boolean {
+  return sumBalances(ledger) === ledger.supply;
+}
+
+/** How many accounts are currently open. */
+export function openAccountCount(ledger: Ledger): number {
+  return ledger.balances.size;
+}
