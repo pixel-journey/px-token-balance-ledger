@@ -178,3 +178,8 @@ export function isBalanced(ledger: Ledger): boolean {
 export function openAccountCount(ledger: Ledger): number {
   return ledger.balances.size;
 }
+
+/** True when circulating supply is still zero. No wasm. */
+export function isZeroSupply(ledger: Ledger): boolean {
+  return ledger.supply === 0n;
+}
