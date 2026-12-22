@@ -2,9 +2,12 @@
 
 Educational eosio.token-style book with **conservation** `sum(balances) === supply` after every success. PXJ taught at precision **8**. Pure TypeScript — no wasm, no chain auth.
 
+Unsent Light API reads are [LIGHT-API.md](LIGHT-API.md). One account, chain `wax` only. `/api/key` and the full account dump are refused. An indexer balance is not the number you sign a transfer against. Re-read that symbol with chain `get_currency_balance`.
+
 | Doc | Role |
 | --- | --- |
 | [EDUCATION.md](EDUCATION.md) | Beginner → masterclass |
+| [LIGHT-API.md](LIGHT-API.md) | How to read a balance, and what not to call |
 | [WORKED-EXAMPLES.md](WORKED-EXAMPLES.md) | Lifecycle tables |
 | [TIPS.md](TIPS.md) | Integer units and product boundaries |
 | [SECURITY.md](SECURITY.md) | Closed vs production gaps |
