@@ -1,9 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   buildCloseAction,
   buildOpenAction,
   closeRequiresZeroBalance,
-} from "./openClose";
+} from "./openClose.ts";
 
 describe("openClose", () => {
   it("opens with a ram payer and refuses close on a non-zero balance", () => {
@@ -12,27 +13,27 @@ describe("openClose", () => {
       symbol: "WAX",
       ramPayer: "alice",
     });
-    expect(open.ok).toBe(true);
+    assert.equal(open.ok, true);
     if (open.ok) {
-      expect(open.actions[0].name).toBe("open");
-      expect(open.executed).toBe(false);
+      assert.equal(open.actions[0].name, "open");
+      assert.equal(open.executed, false);
     }
 
-    expect(
+    assert.equal(
       buildCloseAction({
         owner: "alice",
         symbol: "WAX",
         balanceIsZero: false,
       }).ok
-    ).toBe(false);
+    , false);
 
     const close = buildCloseAction({
       owner: "alice",
       symbol: "WAX",
       balanceIsZero: true,
     });
-    expect(close.ok).toBe(true);
-    if (close.ok) expect(close.actions[0].name).toBe("close");
-    expect(closeRequiresZeroBalance()).toBe(true);
+    assert.equal(close.ok, true);
+    if (close.ok) assert.equal(close.actions[0].name, "close");
+    assert.equal(closeRequiresZeroBalance(), true);
   });
 });
