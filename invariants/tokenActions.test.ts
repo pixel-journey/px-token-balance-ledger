@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import {
   buildCreateAction,
   buildIssueAction,
@@ -7,12 +8,12 @@ import {
   formatQuantity,
   parseQuantity,
   utf8ByteLength,
-} from "./tokenActions";
+} from "./tokenActions.ts";
 
 describe("tokenActions", () => {
   it("builds create/issue/transfer/retire and refuses bad cases", () => {
-    expect(formatQuantity(1_00000000n, 8, "PXJ")).toBe("1.00000000 PXJ");
-    expect(parseQuantity("1.00000000 PXJ", "PXJ", 8).ok).toBe(true);
+    assert.equal(formatQuantity(1_00000000n, 8, "PXJ"), "1.00000000 PXJ");
+    assert.equal(parseQuantity("1.00000000 PXJ", "PXJ", 8).ok, true);
 
     const create = buildCreateAction({
       issuer: "alice",
@@ -20,10 +21,10 @@ describe("tokenActions", () => {
       symbol: "PXJ",
       precision: 8,
     });
-    expect(create.ok).toBe(true);
+    assert.equal(create.ok, true);
     if (create.ok) {
-      expect(create.executed).toBe(false);
-      expect(create.actions[0]!.name).toBe("create");
+      assert.equal(create.executed, false);
+      assert.equal(create.actions[0]!.name, "create");
     }
 
     const issue = buildIssueAction({
@@ -32,7 +33,7 @@ describe("tokenActions", () => {
       symbol: "PXJ",
       precision: 8,
     });
-    expect(issue.ok).toBe(true);
+    assert.equal(issue.ok, true);
 
     const xfer = buildTransferAction({
       from: "alice",
@@ -42,9 +43,9 @@ describe("tokenActions", () => {
       precision: 8,
       memo: "hi",
     });
-    expect(xfer.ok).toBe(true);
+    assert.equal(xfer.ok, true);
 
-    expect(
+    assert.equal(
       buildTransferAction({
         from: "alice",
         to: "alice",
@@ -52,9 +53,9 @@ describe("tokenActions", () => {
         symbol: "PXJ",
         precision: 8,
       }).ok
-    ).toBe(false);
+    , false);
 
-    expect(
+    assert.equal(
       buildTransferAction({
         from: "alice",
         to: "bob",
@@ -63,12 +64,12 @@ describe("tokenActions", () => {
         precision: 8,
         memo: "PVT_K1_EXAMPLE",
       }).ok
-    ).toBe(false);
+    , false);
 
     // 100 é characters: JS length 100, UTF-8 200 bytes — still under 256
     const hundredE = "é".repeat(100);
-    expect(utf8ByteLength(hundredE)).toBe(200);
-    expect(
+    assert.equal(utf8ByteLength(hundredE), 200);
+    assert.equal(
       buildTransferAction({
         from: "alice",
         to: "bob",
@@ -77,12 +78,12 @@ describe("tokenActions", () => {
         precision: 8,
         memo: hundredE,
       }).ok
-    ).toBe(true);
+    , true);
 
     // 130 é: JS length 130, UTF-8 260 bytes — over chain limit
     const over = "é".repeat(130);
-    expect(utf8ByteLength(over)).toBe(260);
-    expect(
+    assert.equal(utf8ByteLength(over), 260);
+    assert.equal(
       buildTransferAction({
         from: "alice",
         to: "bob",
@@ -91,15 +92,15 @@ describe("tokenActions", () => {
         precision: 8,
         memo: over,
       }).ok
-    ).toBe(false);
+    , false);
 
-    expect(
+    assert.equal(
       buildRetireAction({
         issuer: "alice",
         quantity: "1.00000000 PXJ",
         symbol: "PXJ",
         precision: 8,
       }).ok
-    ).toBe(true);
+    , true);
   });
 });
