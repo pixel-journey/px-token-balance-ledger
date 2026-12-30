@@ -8,10 +8,14 @@ The pure ledger (`createLedger` / `issueTo` / `transfer` / `retireFrom`) teaches
 | --- | --- | --- |
 | `create` | token contract `active` | `issuer` + `maximum_supply` |
 | `issue` | issuer `active` | Raises supply; classic `to` = issuer |
-| `transfer` | `from` | Refuses self-transfer; memo ≤ 256; no key-shaped memo |
+| `transfer` | `from` | Refuses self-transfer; memo ≤ **256 UTF-8 bytes**; no key-shaped memo |
 | `retire` | issuer | Burns from circulating supply |
 
 Precision must match the symbol (WAX/PXJ lab uses **8** fractional digits).
+
+## Memo = UTF-8 bytes
+
+`utf8ByteLength` counts bytes the way the chain does. A string of 130 `é` characters has JS length 130 but **260** UTF-8 bytes and is refused. Checking `memo.length` alone is a common UI bug.
 
 ## Host submit
 
@@ -36,6 +40,6 @@ Before transfer, re-check the spendable balance with **chain** `get_currency_bal
 
 - That `eosio.token` on WAX mainnet accepts a new `create` from arbitrary accounts (it does not).
 - A broadcast from this repository.
-- That JS string length equals UTF-8 byte length for every memo (host should byte-count).
+- That JS string length equals UTF-8 byte length (it does not; the lab now byte-counts).
 
 Official reference: Antelope `eosio.token` ABI / [WAX docs](https://docs.wax.io/).
