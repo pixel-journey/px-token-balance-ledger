@@ -2,6 +2,7 @@
  * Educational eosio.token action shapes for session.transact.
  * Does not mutate the pure ledger and does not broadcast.
  * Quantity strings use the token precision (lab default 8 for PXJ/WAX-style).
+ * Memo limit is **UTF-8 bytes** (chain rule), not JavaScript string length.
  */
 
 export type Auth = { actor: string; permission: string };
@@ -17,8 +18,37 @@ const NAME = /^(?!.*\.\.)(?!\.)(?!.*\.$)[a-z1-5.]{1,12}$/;
 const SYMBOL = /^[A-Z]{1,7}$/;
 const KEY_SHAPED = /PVT_|BEGIN (EC |RSA )?PRIVATE KEY|"5[HJK][1-9A-HJ-NP-Za-km-z]{49}"/i;
 
+export const MEMO_MAX_UTF8_BYTES = 256;
+
 function fail(reason: string): { ok: false; reason: string } {
   return { ok: false, reason };
+}
+
+/** Count UTF-8 bytes the way the chain does for memo fields. */
+export function utf8ByteLength(s: string): number {
+  if (typeof TextEncoder !== "undefined") {
+    return new TextEncoder().encode(s).length;
+  }
+  // Fallback without TextEncoder (rare in modern runtimes)
+  let n = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c <= 0x7f) n += 1;
+    else if (c <= 0x7ff) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) {
+      n += 4;
+      i++;
+    } else n += 3;
+  }
+  return n;
+}
+
+function checkMemo(memo: string): { ok: true } | { ok: false; reason: string } {
+  if (utf8ByteLength(memo) > MEMO_MAX_UTF8_BYTES) {
+    return fail(`memo must be ≤ ${MEMO_MAX_UTF8_BYTES} UTF-8 bytes`);
+  }
+  if (KEY_SHAPED.test(memo)) return fail("memo must not look like a private key");
+  return { ok: true };
 }
 
 export function formatQuantity(amount: bigint, precision: number, symbol: string): string {
@@ -106,8 +136,8 @@ export function buildIssueAction(input: {
   if (!parsed.ok) return parsed;
   if (parsed.amount === 0n) return fail("issue quantity must be positive");
   const memo = input.memo ?? "";
-  if (memo.length > 256) return fail("memo must be ≤ 256 bytes (UTF-8 length check is host-side)");
-  if (KEY_SHAPED.test(memo)) return fail("memo must not look like a private key");
+  const memoOk = checkMemo(memo);
+  if (!memoOk.ok) return memoOk;
 
   return {
     ok: true,
@@ -147,8 +177,8 @@ export function buildTransferAction(input: {
   if (!parsed.ok) return parsed;
   if (parsed.amount === 0n) return fail("transfer quantity must be positive");
   const memo = input.memo ?? "";
-  if ([...memo].length > 256) return fail("memo must be ≤ 256 UTF-8 code units (lab uses JS length)");
-  if (KEY_SHAPED.test(memo)) return fail("memo must not look like a private key");
+  const memoOk = checkMemo(memo);
+  if (!memoOk.ok) return memoOk;
 
   return {
     ok: true,
@@ -185,7 +215,8 @@ export function buildRetireAction(input: {
   if (!parsed.ok) return parsed;
   if (parsed.amount === 0n) return fail("retire quantity must be positive");
   const memo = input.memo ?? "";
-  if (KEY_SHAPED.test(memo)) return fail("memo must not look like a private key");
+  const memoOk = checkMemo(memo);
+  if (!memoOk.ok) return memoOk;
 
   return {
     ok: true,
