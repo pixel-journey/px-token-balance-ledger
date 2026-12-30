@@ -2,6 +2,8 @@
 
 Educational eosio.token-style book with **conservation** `sum(balances) === supply` after every success. PXJ taught at precision **8**. Pure TypeScript — no wasm, no chain auth.
 
+Sixty-four emoji fit in a memo. They are `128` JavaScript characters and `256` UTF-8 bytes. Sixty-five emoji are `260` bytes and are refused. [SIXTY-FOUR.md](SIXTY-FOUR.md).
+
 Unsent Light API reads are [LIGHT-API.md](LIGHT-API.md). One account, chain `wax` only. `/api/key` and the full account dump are refused. An indexer balance is not the number you sign a transfer against. Re-read that symbol with chain `get_currency_balance`.
 
 Unsigned **create / issue / transfer / retire** action builders (for host `session.transact`) are [TOKEN-ACTIONS.md](TOKEN-ACTIONS.md) — self-transfer and key-shaped memos refused. **open / close** (close only when the host asserts a zero balance) are [OPEN-CLOSE.md](OPEN-CLOSE.md).
